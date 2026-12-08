@@ -139,6 +139,13 @@ def score_forecast(actual, forecast, categories):
     observed = actual.astype(np.float64, copy=False)
     error = counts - observed
     positive = observed > 0
+    zero_sales = observed == 0
+    week_scores = {}
+    for start in range(0, actual.shape[1], 7):
+        week = slice(start, start + 7)
+        category_scores = psfa_by_category(actual[:, week], counts[:, week], categories)
+        week_scores[f"week_{start // 7 + 1}"] = float(np.mean(list(category_scores.values())))
+
     return {
         "psfa_local": float(np.mean(list(group_scores.values()))),
         "mae": float(np.abs(error).mean()),
@@ -147,6 +154,10 @@ def score_forecast(actual, forecast, categories):
             float((error[positive] < 0).mean()) if positive.any() else None
         ),
         "psfa_by_category": group_scores,
+        "psfa_by_week": week_scores,
+        "positive_prediction_rate_on_zero_sales": (
+            float((counts[zero_sales] > 0).mean()) if zero_sales.any() else None
+        ),
     }
 
 

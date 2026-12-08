@@ -1,4 +1,4 @@
-"""Small PyTorch direct forecasting models for the LSTM and DLinear notebooks."""
+"""Shared PyTorch training for direct sales forecasts, with LSTM and DLinear baselines."""
 
 import numpy as np
 import torch
